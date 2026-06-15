@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "export": "next build",
-    "postinstall": "pip install -r requirements.txt && python download_model.py"
+    "postinstall": "echo 'Dependencies installed'"
   },
   "dependencies": {
     "next": "14.2.35",
