@@ -1,0 +1,18 @@
+# Python dependencies for production
+# Install with: pip install -r requirements.txt
+
+# Core dependencies
+torch>=2.0.0
+torchvision>=0.15.0
+timm>=1.0.0
+onnxruntime>=1.15.0
+
+# Image processing
+opencv-python>=4.8.0
+Pillow>=10.0.0
+
+# Utilities
+numpy>=1.24.0
+
+# Optional: For faster inference
+# onnxruntime-gpu  # Uncomment if you have GPU

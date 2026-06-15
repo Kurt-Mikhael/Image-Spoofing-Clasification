@@ -157,6 +157,73 @@ Image-Spoofing-Classification/
      ...
      ```
 
+### Next.js Web Application
+
+The project includes a **Next.js web application** with both **image upload** and **live webcam scanning** features.
+
+#### Features
+- **Upload Mode**: Upload an image file for detection
+- **Live Scan Mode**: Real-time webcam feed with periodic detection
+- **Bounding Box Overlay**: Visual detection boxes drawn directly on video/image
+- **Real-time Results**: Classification labels, confidence scores, and probability breakdown
+
+#### Setup
+
+```bash
+# Install Python dependencies (standard)
+pip install torch torchvision timm opencv-python Pillow numpy
+
+# For faster inference, also install ONNX Runtime
+pip install onnxruntime
+
+# Export model to ONNX (recommended for production)
+python script/export_onnx.py --model model/ver34_clean_package_best.pt --output model/model.onnx
+
+# Install Next.js dependencies
+npm install
+
+# Run development server
+npm run dev
+```
+
+#### Performance Optimization
+
+**Problem**: DINOv3 ViT-Large is a massive model (307M parameters) and inference on CPU takes 30-60 seconds.
+
+**Solutions** (from fastest to slowest):
+
+1. **GPU (CUDA)** ⭐ Fastest - 2-5 seconds
+   ```bash
+   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+   ```
+
+2. **ONNX Runtime** 🚀 Recommended - 5-10 seconds
+   ```bash
+   pip install onnxruntime
+   python script/export_onnx.py --model model/ver34_clean_package_best.pt
+   ```
+   The API will automatically use ONNX if available.
+
+3. **PyTorch CPU** 🐢 Baseline - 30-60 seconds
+   ```bash
+   pip install torch torchvision timm opencv-python Pillow numpy
+   ```
+
+**Tips for Live Scan**:
+- Use **ONNX Runtime** for real-time scanning (4-8 second intervals)
+- Use **GPU** for true real-time (1-2 second intervals)
+- Reduce webcam resolution for even faster processing
+
+#### API Endpoint
+- **POST** `/api/detect`
+- **Form Data**: `image` (File)
+- **Response**: Detection results with bounding boxes and classifications
+
+#### Architecture
+- **SOLID Principles**: Single responsibility components, interface-based services, dependency injection
+- **Security**: Input validation, rate limiting (5 req/min), filename sanitization, security headers, timeout protection
+- **Design**: Simplistic color scheme (blues, grays, whites), responsive layout, accessible components
+
 ### Training a Custom Model
 
 If you want to retrain the model:
