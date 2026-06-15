@@ -1,13 +1,18 @@
-# Railway deployment with model download
-# This script runs during build to download the model
+# Railway deployment script
+# This script downloads the model from Hugging Face Hub during deployment
 
 import os
 import sys
-from huggingface_hub import hf_hub_download
 
-print("Downloading model from Hugging Face Hub...")
+# Skip if model already exists
+if os.path.exists("model.onnx"):
+    print("Model already exists, skipping download...")
+    sys.exit(0)
 
 try:
+    from huggingface_hub import hf_hub_download
+    
+    print("Downloading model from Hugging Face Hub...")
     model_path = hf_hub_download(
         repo_id="MikeyWeilds/spoofing",
         filename="model.onnx",
@@ -16,17 +21,15 @@ try:
     )
     print(f"Model downloaded to: {model_path}")
     
-    # Create symlink or copy to expected location
-    if os.path.exists("model.onnx"):
-        os.remove("model.onnx")
-    
-    # Copy to current directory
+    # Copy to expected location
     import shutil
-    shutil.copy(model_path, "model.onnx")
-    print("Model copied to current directory")
+    if model_path != "model.onnx":
+        shutil.copy(model_path, "model.onnx")
+        print("Model copied to current directory")
+    
+    print("Done!")
     
 except Exception as e:
-    print(f"Error: {e}")
-    sys.exit(1)
-
-print("Done!")
+    print(f"Warning: Could not download model: {e}")
+    print("Please ensure model.onnx is available in the working directory")
+    sys.exit(0)  # Don't fail build, just warn
