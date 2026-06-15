@@ -172,6 +172,10 @@ export async function POST(request: NextRequest) {
 
   } catch (error: any) {
     console.error('[API] Detection error:', error);
+    console.error('[API] Error stdout:', error.stdout);
+    console.error('[API] Error stderr:', error.stderr);
+    console.error('[API] Error code:', error.code);
+    console.error('[API] Error signal:', error.signal);
     
     try {
       if (inputPath) await unlink(inputPath);

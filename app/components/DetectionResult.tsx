@@ -1,6 +1,5 @@
 'use client';
 
-import { useRef, useEffect, useState } from 'react';
 import { DetectionResponse } from '@/lib/services/SpoofingDetectionService';
 
 interface DetectionResultProps {
@@ -10,85 +9,8 @@ interface DetectionResultProps {
 }
 
 export function DetectionResult({ result, previewUrl, onReset }: DetectionResultProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [selectedDetection, setSelectedDetection] = useState(0);
-
-  const detection = result.detections[selectedDetection];
+  const detection = result.detections[0];
   const classification = detection.classification;
-
-  // Draw bounding box on canvas
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const img = new Image();
-    img.onload = () => {
-      // Set canvas dimensions
-      canvas.width = result.imageWidth;
-      canvas.height = result.imageHeight;
-
-      // Draw image
-      ctx.drawImage(img, 0, 0);
-
-      // Draw all bounding boxes
-      result.detections.forEach((det, idx) => {
-        const box = det.boundingBox;
-        const isSelected = idx === selectedDetection;
-        const color = det.classification.color;
-
-        ctx.strokeStyle = color;
-        ctx.lineWidth = isSelected ? 4 : 2;
-        ctx.strokeRect(box.x, box.y, box.width, box.height);
-
-        // Draw label background
-        const label = det.classification.label;
-        const confidence = `${(det.classification.confidence * 100).toFixed(1)}%`;
-        const text = `${label} ${confidence}`;
-        
-        ctx.font = isSelected ? 'bold 16px sans-serif' : '14px sans-serif';
-        const textMetrics = ctx.measureText(text);
-        const textHeight = 20;
-        
-        ctx.fillStyle = color;
-        ctx.fillRect(
-          box.x,
-          box.y - textHeight - 4,
-          textMetrics.width + 12,
-          textHeight + 4
-        );
-
-        // Draw label text
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(text, box.x + 6, box.y - 6);
-
-        // Draw corner markers for selected
-        if (isSelected) {
-          const cornerSize = 8;
-          ctx.fillStyle = color;
-          
-          // Top-left
-          ctx.fillRect(box.x - 2, box.y - 2, cornerSize, 3);
-          ctx.fillRect(box.x - 2, box.y - 2, 3, cornerSize);
-          
-          // Top-right
-          ctx.fillRect(box.x + box.width - cornerSize + 2, box.y - 2, cornerSize, 3);
-          ctx.fillRect(box.x + box.width - 2, box.y - 2, 3, cornerSize);
-          
-          // Bottom-left
-          ctx.fillRect(box.x - 2, box.y + box.height - 2, cornerSize, 3);
-          ctx.fillRect(box.x - 2, box.y + box.height - cornerSize + 2, 3, cornerSize);
-          
-          // Bottom-right
-          ctx.fillRect(box.x + box.width - cornerSize + 2, box.y + box.height - 2, cornerSize, 3);
-          ctx.fillRect(box.x + box.width - 2, box.y + box.height - cornerSize + 2, 3, cornerSize);
-        }
-      });
-    };
-    img.src = previewUrl;
-  }, [result, previewUrl, selectedDetection]);
 
   const isSpoofing = classification.className !== 'realperson';
 
@@ -96,8 +18,9 @@ export function DetectionResult({ result, previewUrl, onReset }: DetectionResult
     <div className="result-section">
       <div className="result-main">
         <div className="canvas-container">
-          <canvas
-            ref={canvasRef}
+          <img
+            src={previewUrl}
+            alt="Uploaded"
             className="result-canvas"
             style={{ maxWidth: '100%', height: 'auto' }}
           />
@@ -106,7 +29,18 @@ export function DetectionResult({ result, previewUrl, onReset }: DetectionResult
         <div className="result-details">
           <div className={`result-verdict ${isSpoofing ? 'spoofing' : 'real'}`}>
             <div className="verdict-icon">
-              {isSpoofing ? '⚠️' : '✓'}
+              {isSpoofing ? (
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e74c3c" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              ) : (
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#27ae60" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              )}
             </div>
             <div className="verdict-text">
               <h2>{classification.label}</h2>
@@ -153,34 +87,6 @@ export function DetectionResult({ result, previewUrl, onReset }: DetectionResult
               ))}
           </div>
 
-          {result.detections.length > 1 && (
-            <div className="detections-list">
-              <h3>Detected Faces</h3>
-              {result.detections.map((det, idx) => (
-                <button
-                  key={idx}
-                  className={`detection-item ${idx === selectedDetection ? 'selected' : ''}`}
-                  onClick={() => setSelectedDetection(idx)}
-                >
-                  <span
-                    className="detection-color"
-                    style={{ backgroundColor: det.classification.color }}
-                  />
-                  <span className="detection-label">
-                    {det.classification.label}
-                  </span>
-                  <span className="detection-confidence">
-                    {(det.classification.confidence * 100).toFixed(1)}%
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div className="model-info">
-            <p>Model: {result.modelUsed}</p>
-            <p>Device: {result.device}</p>
-          </div>
         </div>
       </div>
 

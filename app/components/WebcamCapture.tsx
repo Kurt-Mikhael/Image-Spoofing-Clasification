@@ -223,32 +223,35 @@ export function WebcamCapture({ onDetectionResult, onError }: WebcamCaptureProps
           {isProcessing ? (
             <>
               <span className="live-dot processing"></span>
-              Analyzing...
+              <span className="live-indicator-text">Analyzing...</span>
             </>
           ) : (
             <>
               <span className="live-dot"></span>
-              LIVE
+              <span className="live-indicator-text">LIVE</span>
             </>
           )}
         </div>
-        {lastResult && lastResult.detections[0] ? (
-          <div className="live-detection">
-            {lastResult.detections[0].classification.className === 'realperson' ? (
-              <span className="live-class" style={{ color: '#27ae60' }}>
-                Real Person
-              </span>
-            ) : (
-              <span className="live-class" style={{ color: '#e74c3c' }}>
-                Spoofing: {lastResult.detections[0].classification.label}
-              </span>
-            )}
-          </div>
-        ) : (
-          <span className="live-class" style={{ color: '#7f8c8d' }}>
-            {isProcessing ? 'Analyzing...' : 'Waiting for detection...'}
-          </span>
-        )}
+        <div className="live-detection">
+          {lastResult && lastResult.detections[0] ? (
+            <span
+              className="live-class"
+              style={{
+                color: lastResult.detections[0].classification.className === 'realperson'
+                  ? '#27ae60'
+                  : '#e74c3c'
+              }}
+            >
+              {lastResult.detections[0].classification.className === 'realperson'
+                ? 'Real Person'
+                : `Spoofing: ${lastResult.detections[0].classification.label}`}
+            </span>
+          ) : (
+            <span className="live-class" style={{ color: '#7f8c8d' }}>
+              Waiting for detection...
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
