@@ -10,3 +10,10 @@ npm-debug.log*
 .DS_Store
 *.pem
 .vercel
+
+# Model files
+model/*.onnx
+model/*.onnx.data
+model/*.pt
+*.onnx.data
+hf-backend/*.onnx
