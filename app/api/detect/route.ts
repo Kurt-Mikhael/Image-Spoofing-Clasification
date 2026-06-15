@@ -8,6 +8,9 @@ import { existsSync } from 'fs';
 
 const execFileAsync = promisify(execFile);
 
+// Rate limiting storage
+const requestCounts = new Map<string, { count: number; resetTime: number }>();
+
 // Environment variables with defaults
 const MAX_FILE_SIZE = parseInt(process.env.MAX_FILE_SIZE || '10485760'); // 10MB
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
